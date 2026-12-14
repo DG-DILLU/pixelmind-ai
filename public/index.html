@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f4f1">
+  <meta name="description" content="A local-first image editing workspace for trying supported AI image providers.">
+  <title>PIXELMIND AI | Image workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="PIXELMIND AI home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>PIXELMIND <b>AI</b></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span><span id="providerStatus">Checking providers</span></div>
+      <span class="docs-link">LOCAL WORKSPACE</span>
+    </header>
+
+    <main>
+      <section class="heading-row">
+        <div>
+          <p class="eyebrow">CREATIVE WORKSPACE <span> / </span> IMAGE EDITING</p>
+          <h1>Make the image<br><em>you have in mind.</em></h1>
+        </div>
+        <p class="intro-copy">Bring a reference, describe the change, and choose a configured image provider. Your original stays in this browser until you submit an edit.</p>
+      </section>
+
+      <div class="workspace">
+        <aside class="tool-panel" aria-label="Image edit settings">
+          <div class="panel-kicker"><span>01</span> SOURCE</div>
+          <label class="upload-zone" id="dropZone" for="imageFile">
+            <input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp">
+            <span class="upload-art" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none"><rect x="5" y="6" width="22" height="20" rx="2"/><circle cx="12" cy="13" r="2"/><path d="m7 23 7-6 4 3 3-3 5 5"/></svg>
+              <i>+</i>
+            </span>
+            <strong id="uploadTitle">Choose an image</strong>
+            <span class="upload-detail" id="uploadDetail">or drop it here</span>
+            <small>PNG, JPEG or WEBP · up to 10 MB</small>
+          </label>
+          <button class="clear-source" id="clearImage" type="button" hidden>Remove image</button>
+
+          <div class="panel-divider"></div>
+          <div class="panel-kicker"><span>02</span> INSTRUCTIONS</div>
+          <label class="field-label" for="promptInput">Describe your edit</label>
+          <textarea id="promptInput" maxlength="3000" placeholder="Change the lighting to late afternoon while keeping the subject and framing consistent."></textarea>
+          <div class="field-meta"><span>Be specific about what should change</span><span id="promptCount">0 / 3000</span></div>
+
+          <div class="panel-divider"></div>
+          <div class="panel-kicker"><span>03</span> PROVIDER</div>
+          <label class="field-label" for="providerSelect">Image service</label>
+          <div class="select-shell"><select id="providerSelect" disabled><option>Loading providers…</option></select><span aria-hidden="true">⌄</span></div>
+          <p class="provider-note" id="providerNote">Provider credentials are stored in the local server environment.</p>
+
+          <button class="generate-button" id="generateButton" type="button" disabled>
+            <span>Generate edit</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4"/></svg>
+          </button>
+          <p class="policy-note">Requests go to the selected provider when submitted. Their terms, model availability, and content policies apply.</p>
+          <p class="error-message" id="errorMessage" role="alert" hidden></p>
+        </aside>
+
+        <section class="canvas-panel" aria-label="Image preview and result">
+          <div class="canvas-toolbar">
+            <div class="canvas-title"><span class="live-mark"></span><strong>EDIT CANVAS</strong><span class="canvas-separator">/</span><span id="canvasLabel">Waiting for an image</span></div>
+            <div class="view-switch" role="group" aria-label="Canvas view">
+              <button type="button" data-view="source" class="active" aria-pressed="true">Original</button>
+              <button type="button" data-view="result" aria-pressed="false" disabled>Result</button>
+            </div>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <div class="empty-canvas" id="emptyCanvas">
+              <div class="empty-orbit orbit-one"></div><div class="empty-orbit orbit-two"></div>
+              <div class="empty-glyph" aria-hidden="true"><span></span><span></span><span></span><span></span><i>✳</i></div>
+              <p class="eyebrow">A FRESH CANVAS</p>
+              <h2>Start with a reference image</h2>
+              <p>Drop a file into the source panel, then write a clear instruction for the change you want to explore.</p>
+              <button type="button" id="chooseImageButton">Browse files <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="image-view" id="imageView" hidden>
+              <img id="displayImage" alt="Selected image preview">
+              <div class="image-caption" id="imageCaption">SOURCE IMAGE</div>
+            </div>
+            <div class="loading-state" id="loadingState" hidden aria-live="polite">
+              <div class="loader-mark"><i></i><i></i><i></i><i></i></div>
+              <strong>Working on your edit</strong>
+              <span id="loadingProvider">Sending request to provider</span>
+            </div>
+          </div>
+
+          <div class="canvas-footer">
+            <span id="imageDimensions">NO IMAGE LOADED</span>
+            <span id="resultMeta">LOCAL PREVIEW · SUBMIT TO SEND</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="workflow-strip" aria-label="Editing workflow">
+        <div><span class="step-number">A</span><span><b>Upload locally</b><small>Your file stays in the browser until you submit.</small></span></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div><span class="step-number">B</span><span><b>Describe the change</b><small>Use the prompt to guide the selected provider.</small></span></div>
+        <span class="flow-arrow" aria-hidden="true">→</span>
+        <div><span class="step-number">C</span><span><b>Compare and save</b><small>Review the returned edit and download it.</small></span></div>
+        <button id="downloadButton" type="button" disabled aria-label="Download generated image" title="Download generated image">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m-4-4 4 4 4-4M4 14v3h12v-3"/></svg><span>Download</span>
+        </button>
+      </section>
+    </main>
+
+    <footer><span>PIXELMIND <b>AI</b></span><span>LOCAL-FIRST WORKSPACE <i></i> PROVIDER-POWERED EDITS</span></footer>
+  </div>
+</body>
+</html>

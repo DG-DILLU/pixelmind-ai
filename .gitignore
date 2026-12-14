@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+coverage/
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
+*.png
+*.jpg
+*.jpeg
+*.webp
+!docs/images/*.png
+!docs/images/*.jpg
+!docs/images/*.webp

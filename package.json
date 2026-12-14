@@ -1,0 +1,16 @@
+{
+  "name": "pixelmind-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A local-first AI image editing workspace with multiple provider adapters.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check": "node --check server.js && node --check src/providers/index.js && node --check src/providers/openai.js && node --check src/providers/stability.js && node --check src/providers/replicate.js && node --check public/app.js",
+    "test": "node --test"
+  }
+}
